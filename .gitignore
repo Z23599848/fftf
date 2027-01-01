@@ -9,3 +9,6 @@ __pycache__/
 *.csv
 *.parquet
 .env
+
+# Only the allowlisted aggregate history is tracked; raw CSVs remain ignored.
+!public-research/history.csv

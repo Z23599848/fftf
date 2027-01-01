@@ -21,7 +21,7 @@ OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python research.py --target 100
 Synthetic benchmark plants a known five-minute delay; all other assets are independent. Reports stay local in ignored results/; no real market data or outputs in git. A synthetic pass is not market evidence. For CSV/local data the migrated run.py is also available, but its original pairwise loop is not optimized for 100 assets.
 
 ## GitHub Actions
-CI runs one bounded synthetic 100-asset test on the initial migration branch and on public main pushes, plus daily 04:23 UTC when public. Standard public GitHub-hosted Linux runners are normally free; usage limits still apply. The separate historical workflow runs the non-commercial public benchmark and publishes aggregate statistics only. Results/synthetic-summary.json may be committed by the workflow; it contains only synthetic technical outcomes, no actual market results. No secrets or artifacts required.
+CI runs one bounded synthetic 100-asset test on the initial migration branch and on public main pushes, plus daily 04:23 UTC when public. Standard public GitHub-hosted Linux runners are normally free; usage limits still apply. The separate historical workflow runs the non-commercial public benchmark and publishes aggregate statistics only. results/synthetic-summary.json may be committed by the workflow; it contains only synthetic technical outcomes, no actual market results. No secrets or artifacts required.
 
 ## References
 - https://github.com/binance/binance-public-data
@@ -33,3 +33,7 @@ CI runs one bounded synthetic 100-asset test on the initial migration branch and
 ## Public historical benchmark
 
 `historical.yml` runs a one-off public benchmark on workflow changes, monthly (12th at 04:23 UTC), or by manual dispatch. Only public repositories on main can run; set Actions repository variable `FFTF_PUBLIC_BENCHMARK_DISABLED=true` to stop. The public benchmark is a non-commercial open-source data science evaluation under Binance Vision terms; it must not be repurposed to publish proprietary trading research or monetized signals. No raw prices, asset-level forecasts, model parameters, or private results are published. Only aggregate counts in `public-research/latest.json` are committed under CC BY-NC-SA 4.0 with attribution. Historical archives have publication lag; monthly refresh avoids needless downloads of unchanged data. The synthetic job runs daily and on code changes. No live orders. A complete 100-asset archive run must be verified by its workflow result.
+
+## Automated visual reports
+
+Both workflows regenerate the marked dashboard above, their own Markdown and SVG views, and a shared `public-research/history.csv` (latest 1,000 run attempts). Historical report: `public-research/latest.md`; synthetic report: `public-research/synthetic.md`. Summary, coverage, validation funnel and separate-mode run history charts use self-contained SVGs. Failed attempts show missing metrics as unavailable rather than zero. Only explicitly allowlisted aggregate metrics are published; no individual asset signals. Rebuild from existing summaries using `python scripts/render_report.py`.

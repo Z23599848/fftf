@@ -32,32 +32,22 @@ jobs:
         id: historical
         continue-on-error: true
         run: timeout 1500s python research.py --target 100
-      - name: Publish non-commercial aggregate coverage and research counts
-        if: always() && steps.historical.outcome != 'skipped'
+      - name: Render and commit historical visual report
+        if: always() && !cancelled()
         env:
-          OUTCOME: ${{ steps.historical.outcome }}
+          OUTCOME: ${{ steps.historical.outcome || 'skipped' }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
-          python - <<'PY'
-          import json,os
-          from pathlib import Path
-          p=Path("results/historical.json")
-          if p.exists():
-              r=json.loads(p.read_text())
-              keys=("kind","created_at","months","target_assets","eligible_assets","sample_count","complete_days","split_days","tested_hypotheses","significant_hypotheses","training_selected_count","candidate_count","spectral_rows")
-              summary={k:r[k] for k in keys}
-          else:
-              summary={"kind":"historical","status":"no_report_generated"}
-          summary.update(workflow_outcome=os.environ["OUTCOME"],run_id=os.environ["GITHUB_RUN_ID"],source="Binance Vision",source_url="https://data.binance.vision/",licence="CC BY-NC-SA 4.0",licence_url="https://creativecommons.org/licenses/by-nc-sa/4.0/",changes="Aggregated research counts; no market price records, asset-level forecasts, trained models or trade signals.",warning="Non-commercial research, not trading advice or proof of future profits.")
-          out=Path("public-research")
-          out.mkdir(exist_ok=True)
-          (out/"latest.json").write_text(json.dumps(summary,indent=2)+"\n")
-          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public-research/latest.json
-          git commit -m "Record non-commercial historical research summary [skip ci]"
           git pull --rebase origin main
-          git push origin HEAD:main
+          python scripts/render_report.py --mode historical --input results/historical.json --outcome "$OUTCOME" --run-id "$RUN_ID" --attempt "$RUN_ATTEMPT"
+          git add README.md public-research/ results/synthetic-summary.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update historical research dashboard [skip ci]"
+            git push origin HEAD:main
+          fi
       - name: Remove temporary data
         if: always()
         run: rm -rf results/historical.json data reports

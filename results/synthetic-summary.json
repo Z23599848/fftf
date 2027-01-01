@@ -6,5 +6,8 @@
   "sample_count": 8640000,
   "tested_hypotheses": 69300,
   "candidate_count": 1,
-  "spectral_rows": 633600
+  "spectral_rows": 633600,
+  "run_id": "53188390800",
+  "run_attempt": "1",
+  "workflow_outcome": "success"
 }

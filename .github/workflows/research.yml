@@ -2,7 +2,7 @@ name: Spectral Markets 100-asset validation
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/research.yml','*.py','*.json','requirements.txt']
+    paths: ['.github/workflows/research.yml','*.py','scripts/**','*.json','requirements.txt']
   workflow_dispatch:
   schedule:
     - cron: '23 4 * * *'
@@ -27,13 +27,22 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
-      - run: python research.py --synthetic --target 100
-      - name: Save synthetic validation summary
+      - name: Synthetic benchmark
+        id: synthetic
+        run: python research.py --synthetic --target 100
+      - name: Render and commit synthetic visual report
+        if: always() && !cancelled()
+        env:
+          OUTCOME: ${{ steps.synthetic.outcome || 'skipped' }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
-          python -c 'import json; from pathlib import Path; p=Path("results"); r=json.loads((p/"synthetic.json").read_text()); (p/"synthetic-summary.json").write_text(json.dumps({k:r[k] for k in ("kind","created_at","target_assets","eligible_assets","sample_count","tested_hypotheses","candidate_count","spectral_rows")},indent=2)+"\n")'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/synthetic-summary.json
-          git commit -m "Record synthetic research validation [skip ci]"
           git pull --rebase origin main
-          git push origin HEAD:main
+          python scripts/render_report.py --mode synthetic --input results/synthetic.json --outcome "$OUTCOME" --run-id "$RUN_ID" --attempt "$RUN_ATTEMPT"
+          git add README.md public-research/ results/synthetic-summary.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update synthetic research dashboard [skip ci]"
+            git push origin HEAD:main
+          fi
