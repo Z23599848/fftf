@@ -1,18 +1,20 @@
-name: Historical market research (opt-in non-commercial)
+name: Public non-commercial historical benchmark
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/historical.yml']
   workflow_dispatch:
   schedule:
     - cron: '23 4 12 * *'
 permissions:
   contents: write
 concurrency:
-  group: licensed-historical-research
+  group: fftf-research-main
   cancel-in-progress: false
 jobs:
   historical:
-    # Only standard public runners; the owner must explicitly approve the
-    # provider terms and the non-commercial public aggregate research scope.
-    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' && vars.NONCOMMERCIAL_DATA_RESEARCH_APPROVED == 'true'
+    # Public open-source evaluation only; never publish asset-level results.
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' && vars.FFTF_PUBLIC_BENCHMARK_DISABLED != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -41,11 +43,11 @@ jobs:
           p=Path("results/historical.json")
           if p.exists():
               r=json.loads(p.read_text())
-              keys=("kind","created_at","months","target_assets","eligible_assets","sample_count","tested_hypotheses","candidate_count","spectral_rows")
+              keys=("kind","created_at","months","target_assets","eligible_assets","sample_count","complete_days","split_days","tested_hypotheses","significant_hypotheses","training_selected_count","candidate_count","spectral_rows")
               summary={k:r[k] for k in keys}
           else:
               summary={"kind":"historical","status":"no_report_generated"}
-          summary.update(workflow_outcome=os.environ["OUTCOME"],source="Binance Vision",source_url="https://data.binance.vision/",licence="CC BY-NC-SA 4.0",licence_url="https://creativecommons.org/licenses/by-nc-sa/4.0/",changes="Aggregated research counts; no market price records, asset-level forecasts, trained models or trade signals.",warning="Non-commercial research, not trading advice or proof of future profits.")
+          summary.update(workflow_outcome=os.environ["OUTCOME"],run_id=os.environ["GITHUB_RUN_ID"],source="Binance Vision",source_url="https://data.binance.vision/",licence="CC BY-NC-SA 4.0",licence_url="https://creativecommons.org/licenses/by-nc-sa/4.0/",changes="Aggregated research counts; no market price records, asset-level forecasts, trained models or trade signals.",warning="Non-commercial research, not trading advice or proof of future profits.")
           out=Path("public-research")
           out.mkdir(exist_ok=True)
           (out/"latest.json").write_text(json.dumps(summary,indent=2)+"\n")
@@ -54,6 +56,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public-research/latest.json
           git commit -m "Record non-commercial historical research summary [skip ci]"
+          git pull --rebase origin main
           git push origin HEAD:main
       - name: Remove temporary data
         if: always()

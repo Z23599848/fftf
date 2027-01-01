@@ -7,7 +7,10 @@ from scipy.stats import ttest_1samp
 
 def day_blocks(prices):
     # UTC days are fixed 24-hour research blocks, not compressed trading time.
-    return [v for _, v in prices.groupby(prices.index.floor("D")) if len(v)==1440]
+    # Each minute is labeled at bar end: midnight belongs to the preceding UTC day.
+    keys=(prices.index-pd.Timedelta(nanoseconds=1)).floor("D")
+    return [v for _, v in prices.groupby(keys) if len(v)==1440 and v.index.is_unique
+            and (v.index[1:]-v.index[:-1]==pd.Timedelta(minutes=1)).all()]
 
 
 def daily_observations(day, a, b, lag):

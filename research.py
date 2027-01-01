@@ -22,7 +22,7 @@ def main():
     if args.synthetic:
         rng=np.random.default_rng(42)
         n=60*1440
-        ix=pd.date_range("2025-01-01",periods=n,freq="min",tz="UTC")
+        ix=pd.date_range("2025-01-01T00:01:00",periods=n,freq="min",tz="UTC")
         r=rng.normal(0,.001,(n,args.target))
         # A001 follows A000 with five minutes delay. Others independent.
         r[5:,1]=r[:-5,0]+rng.normal(0,.00001,n-5)
@@ -48,6 +48,9 @@ def main():
     report=dict(kind="synthetic" if args.synthetic else "historical",created_at=datetime.now(timezone.utc).isoformat(),
                 source="Seeded synthetic data" if args.synthetic else "Binance Vision (CC BY-NC-SA 4.0; see DATA_POLICY.md)",
                 months=[] if args.synthetic else months,target_assets=args.target,eligible_assets=actual,
+                complete_days=len(blocks), split_days=result.get("split_days",[]),
+                training_selected_count=len(result["candidates"]),
+                significant_hypotheses=sum(row["q"]<=cfg["max_q"] for row in result["hypotheses"]),
                 sample_count=int(prices.count().sum()),coverage=coverage,errors=errors,
                 tested_hypotheses=len(result["hypotheses"]),candidate_count=len(survivors),
                 spectral_rows=rows,spectral_peaks=list(peaks.values()),

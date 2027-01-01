@@ -1,3 +1,3 @@
-# Public non-commercial research summaries
+# FFTF non-commercial public benchmark
 
-Only aggregate outputs from explicitly approved non-commercial research runs belong here. Binance Vision: https://data.binance.vision/ . Such summaries are attributed and licensed CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/ . No raw prices, private research results, strategies, or orders. No real-data report has been generated yet.
+Aggregate historical research counts only. Historical data source: Binance Vision (https://data.binance.vision/). These derived benchmark summaries are licensed CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/ . Transformation: count available assets, sampled bars, hypotheses and evaluation outcomes; no price records, asset-level signals or fitted models. No private trading research, trading advice, or proof of future returns. No raw data distribution.

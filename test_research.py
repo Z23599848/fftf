@@ -9,7 +9,7 @@ def synthetic(days=80,lag=5):
     n=days*1440
     x=rng.normal(0,.004,n)
     y=np.r_[np.zeros(lag),x[:-lag]]+rng.normal(0,.0001,n)
-    index=pd.date_range("2025-01-01",periods=n,freq="min",tz="UTC")
+    index=pd.date_range("2025-01-01T00:01:00",periods=n,freq="min",tz="UTC")
     return pd.DataFrame({"A":np.exp(np.cumsum(x)),"B":np.exp(np.cumsum(y))},index=index)
 
 
@@ -17,7 +17,7 @@ def test_phase_known_delay():
     rng=np.random.default_rng(3)
     x=rng.normal(0,.001,1440)
     y=np.r_[np.zeros(5),x[:-5]]
-    idx=pd.date_range("2025-01-01",periods=len(x),freq="min",tz="UTC")
+    idx=pd.date_range("2025-01-01T00:01:00",periods=len(x),freq="min",tz="UTC")
     p=pd.DataFrame({"A":np.exp(np.cumsum(x)),"B":np.exp(np.cumsum(y))},index=idx)
     rows=list(spectra(p))
     low=[r["delay_minutes"] for r in rows if .02<r["frequency_cycles_per_minute"]<.07]
@@ -65,7 +65,7 @@ def test_archive_decode_timestamp_and_checksum_format():
 
 def test_independent_null_control():
     rng=np.random.default_rng(97)
-    index=pd.date_range("2025-01-01",periods=80*1440,freq="min",tz="UTC")
+    index=pd.date_range("2025-01-01T00:01:00",periods=80*1440,freq="min",tz="UTC")
     p=pd.DataFrame(np.exp(np.cumsum(rng.normal(0,.001,(len(index),3)),axis=0)),index=index,columns=list("ABC"))
     cfg=dict(lag_minutes=[3,5,10],min_days_per_split=10,min_samples_per_day=60,
              min_train_direction_fraction=.7,max_q=.05,round_trip_bps=20)
@@ -90,3 +90,13 @@ def test_universe_has_100_unique_symbols():
     from pathlib import Path
     u=json.loads(Path("universe.json").read_text())
     assert u["target"]==100 and len(set(u["symbols"]))>=100
+
+
+def test_bar_end_day_blocks_include_midnight():
+    from discover import day_blocks
+    p=synthetic(2)
+    blocks=day_blocks(p)
+    assert len(blocks)==2
+    assert blocks[0].index[0]==pd.Timestamp("2025-01-01T00:01:00Z")
+    assert blocks[0].index[-1]==pd.Timestamp("2025-01-02T00:00:00Z")
+    assert len(day_blocks(p.drop(p.index[20])))==1

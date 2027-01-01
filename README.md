@@ -1,4 +1,4 @@
-# Trade — Spectral Markets
+# FFTF — Financial Frequency Research
 
 Research-only Python framework for cross-asset lead–lag discovery. No live orders, account access, paid API or guarantee of profit.
 
@@ -21,7 +21,7 @@ OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python research.py --target 100
 Synthetic benchmark plants a known five-minute delay; all other assets are independent. Reports stay local in ignored results/; no real market data or outputs in git. A synthetic pass is not market evidence. For CSV/local data the migrated run.py is also available, but its original pairwise loop is not optimized for 100 assets.
 
 ## GitHub Actions
-CI runs one bounded synthetic 100-asset test on the initial migration branch and on public main pushes, plus daily 04:23 UTC when public. Standard public GitHub-hosted Linux runners are normally free; usage limits still apply. No public real market-data job or output until lawful data publication/processing arrangements are established. Manual workflow dispatch on a public repository runs synthetic only. Results/synthetic-summary.json may be committed by the workflow; it contains only synthetic technical outcomes, no actual market results. No secrets or artifacts required.
+CI runs one bounded synthetic 100-asset test on the initial migration branch and on public main pushes, plus daily 04:23 UTC when public. Standard public GitHub-hosted Linux runners are normally free; usage limits still apply. The separate historical workflow runs the non-commercial public benchmark and publishes aggregate statistics only. Results/synthetic-summary.json may be committed by the workflow; it contains only synthetic technical outcomes, no actual market results. No secrets or artifacts required.
 
 ## References
 - https://github.com/binance/binance-public-data
@@ -30,6 +30,6 @@ CI runs one bounded synthetic 100-asset test on the initial migration branch and
 - https://doi.org/10.1137/18M1166079
 - https://docs.github.com/en/actions/concepts/billing-and-usage
 
-## Optional licensed public historical research
+## Public historical benchmark
 
-The separate `historical.yml` workflow is scheduled monthly (12th at 04:23 UTC) and can be manually dispatched. It **does not run** unless the repository is public and the owner sets Actions repository variable `NONCOMMERCIAL_DATA_RESEARCH_APPROVED=true` after confirming the provider's terms and the strictly non-commercial publication purpose. It downloads only the archive data required for the experiment; no raw data, asset-level signals, fitted models, or private trading research are published. Only aggregate counts in `public-research/latest.json` are committed, with Binance Vision attribution and CC BY-NC-SA 4.0 licensing. Do not enable for commercial or private trading research; use authorised private infrastructure for that. Monthly archives are delayed, not a live feed. The actual 100-asset archive run still needs verification.
+`historical.yml` runs a one-off public benchmark on workflow changes, monthly (12th at 04:23 UTC), or by manual dispatch. Only public repositories on main can run; set Actions repository variable `FFTF_PUBLIC_BENCHMARK_DISABLED=true` to stop. The public benchmark is a non-commercial open-source data science evaluation under Binance Vision terms; it must not be repurposed to publish proprietary trading research or monetized signals. No raw prices, asset-level forecasts, model parameters, or private results are published. Only aggregate counts in `public-research/latest.json` are committed under CC BY-NC-SA 4.0 with attribution. Historical archives have publication lag; monthly refresh avoids needless downloads of unchanged data. The synthetic job runs daily and on code changes. No live orders. A complete 100-asset archive run must be verified by its workflow result.
