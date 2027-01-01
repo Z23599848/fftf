@@ -10,7 +10,7 @@ Automatically regenerated after each research attempt. Historical and synthetic 
 
 ### Historical — success
 
-Updated: 2027-01-01 19:34:04 UTC · [Full report](public-research/latest.md) · Run [53188390709](https://github.com/Z23599848/fftf/actions/runs/53188390709)
+Updated: 2027-01-01 19:46:42 UTC · [Full report](public-research/latest.md) · Run [53189830698](https://github.com/Z23599848/fftf/actions/runs/53189830698)
 
 ![historical KPI summary](public-research/charts/historical-summary.svg)
 
