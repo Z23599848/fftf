@@ -1,0 +1,11 @@
+data/
+reports/
+results/*
+!results/synthetic-summary.json
+__pycache__/
+.pytest_cache/
+.venv/
+*.zip
+*.csv
+*.parquet
+.env

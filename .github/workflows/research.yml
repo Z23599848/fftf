@@ -1,0 +1,38 @@
+name: Spectral Markets 100-asset validation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/research.yml','*.py','*.json','requirements.txt']
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: spectral-validation
+  cancel-in-progress: false
+jobs:
+  synthetic:
+    if: github.event_name == 'push' || github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python research.py --synthetic --target 100
+      - name: Save synthetic validation summary
+        run: |
+          python -c 'import json; from pathlib import Path; p=Path("results"); r=json.loads((p/"synthetic.json").read_text()); (p/"synthetic-summary.json").write_text(json.dumps({k:r[k] for k in ("kind","created_at","target_assets","eligible_assets","sample_count","tested_hypotheses","candidate_count","spectral_rows")},indent=2)+"\n")'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/synthetic-summary.json
+          git commit -m "Record synthetic research validation [skip ci]"
+          git push origin HEAD:main
