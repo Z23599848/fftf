@@ -1,13 +1,24 @@
 {
   "kind": "synthetic",
-  "created_at": "2027-01-01T19:34:33.622984+00:00",
+  "created_at": "2027-01-01T19:44:41.698244+00:00",
+  "run_id": "53189830687",
+  "run_attempt": "1",
+  "workflow_outcome": "success",
   "target_assets": 100,
   "eligible_assets": 100,
   "sample_count": 8640000,
+  "complete_days": 60,
   "tested_hypotheses": 69300,
+  "significant_hypotheses": 5,
+  "training_selected_count": 1,
   "candidate_count": 1,
   "spectral_rows": 633600,
-  "run_id": "53188390800",
-  "run_attempt": "1",
-  "workflow_outcome": "success"
+  "months": [],
+  "split_days": [
+    36,
+    12,
+    12
+  ],
+  "source": "Seeded synthetic controls",
+  "warning": "Artificial data; not market evidence."
 }

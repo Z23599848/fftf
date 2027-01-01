@@ -1,31 +1,32 @@
 {
   "kind": "historical",
   "created_at": "2027-01-01T19:34:04.943258+00:00",
-  "months": [
-    "2026-09",
-    "2026-10",
-    "2026-11"
-  ],
+  "run_id": "53188390709",
+  "run_attempt": "1",
+  "workflow_outcome": "success",
   "target_assets": 100,
   "eligible_assets": 100,
   "sample_count": 13104000,
   "complete_days": 91,
-  "split_days": [
-    54,
-    18,
-    19
-  ],
   "tested_hypotheses": 69300,
   "significant_hypotheses": 3531,
   "training_selected_count": 1995,
   "candidate_count": 0,
   "spectral_rows": 633600,
-  "workflow_outcome": "success",
-  "run_id": "53188390709",
+  "months": [
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ],
+  "split_days": [
+    54,
+    18,
+    19
+  ],
   "source": "Binance Vision",
   "source_url": "https://data.binance.vision/",
   "licence": "CC BY-NC-SA 4.0",
   "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-  "changes": "Aggregated research counts; no market price records, asset-level forecasts, trained models or trade signals.",
-  "warning": "Non-commercial research, not trading advice or proof of future profits."
+  "changes": "Aggregate research counts only; no asset-level data, signals or fitted models.",
+  "warning": "Non-commercial benchmark; not evidence of achievable profits."
 }

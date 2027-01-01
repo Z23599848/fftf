@@ -2,6 +2,33 @@
 
 Research-only Python framework for cross-asset lead–lag discovery. No live orders, account access, paid API or guarantee of profit.
 
+
+<!-- AUTO-REPORT:START -->
+## Live research dashboard
+
+Automatically regenerated after each research attempt. Historical and synthetic data are deliberately separate.
+
+### Historical — success
+
+Updated: 2027-01-01 19:34:04 UTC · [Full report](public-research/latest.md) · Run [53188390709](https://github.com/Z23599848/fftf/actions/runs/53188390709)
+
+![historical KPI summary](public-research/charts/historical-summary.svg)
+
+![historical validation funnel](public-research/charts/historical-funnel.svg)
+
+### Synthetic — success
+
+Updated: 2027-01-01 19:44:41 UTC · [Full report](public-research/synthetic.md) · Run [53189830687](https://github.com/Z23599848/fftf/actions/runs/53189830687)
+
+![synthetic KPI summary](public-research/charts/synthetic-summary.svg)
+
+![synthetic validation funnel](public-research/charts/synthetic-funnel.svg)
+
+[All run history (CSV)](public-research/history.csv) · [Data policy](DATA_POLICY.md)
+
+Historical charts and reports: Binance Vision, CC BY-NC-SA 4.0; aggregate non-commercial research. No proven trading profit.
+<!-- AUTO-REPORT:END -->
+
 ## Scope
 - Target 100 distinct crypto spot USDT pairs from a fixed priority candidate universe. No assertion that every symbol is listed or available. Download 3 complete monthly 1-minute archives with SHA-256 validation, exclude incomplete histories, no gap filling; report fewer assets as incomplete.
 - At 100 eligible assets: 4,950 unique spectral pairs, 9,900 directed relationships, 69,300 lag hypotheses (2,3,5,10,15,20,30 minutes), roughly 13 million samples for a 90-day period.
