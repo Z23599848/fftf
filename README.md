@@ -29,3 +29,7 @@ CI runs one bounded synthetic 100-asset test on the initial migration branch and
 - https://doi.org/10.1007/s42081-021-00106-2
 - https://doi.org/10.1137/18M1166079
 - https://docs.github.com/en/actions/concepts/billing-and-usage
+
+## Optional licensed public historical research
+
+The separate `historical.yml` workflow is scheduled monthly (12th at 04:23 UTC) and can be manually dispatched. It **does not run** unless the repository is public and the owner sets Actions repository variable `NONCOMMERCIAL_DATA_RESEARCH_APPROVED=true` after confirming the provider's terms and the strictly non-commercial publication purpose. It downloads only the archive data required for the experiment; no raw data, asset-level signals, fitted models, or private trading research are published. Only aggregate counts in `public-research/latest.json` are committed, with Binance Vision attribution and CC BY-NC-SA 4.0 licensing. Do not enable for commercial or private trading research; use authorised private infrastructure for that. Monthly archives are delayed, not a live feed. The actual 100-asset archive run still needs verification.

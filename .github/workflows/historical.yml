@@ -1,0 +1,65 @@
+name: Historical market research (opt-in non-commercial)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 12 * *'
+permissions:
+  contents: write
+concurrency:
+  group: licensed-historical-research
+  cancel-in-progress: false
+jobs:
+  historical:
+    # Only standard public runners; the owner must explicitly approve the
+    # provider terms and the non-commercial public aggregate research scope.
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' && vars.NONCOMMERCIAL_DATA_RESEARCH_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Run archive discovery without publishing private outputs
+        id: historical
+        continue-on-error: true
+        run: timeout 1500s python research.py --target 100
+      - name: Publish non-commercial aggregate coverage and research counts
+        if: always() && steps.historical.outcome != 'skipped'
+        env:
+          OUTCOME: ${{ steps.historical.outcome }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path("results/historical.json")
+          if p.exists():
+              r=json.loads(p.read_text())
+              keys=("kind","created_at","months","target_assets","eligible_assets","sample_count","tested_hypotheses","candidate_count","spectral_rows")
+              summary={k:r[k] for k in keys}
+          else:
+              summary={"kind":"historical","status":"no_report_generated"}
+          summary.update(workflow_outcome=os.environ["OUTCOME"],source="Binance Vision",source_url="https://data.binance.vision/",licence="CC BY-NC-SA 4.0",licence_url="https://creativecommons.org/licenses/by-nc-sa/4.0/",changes="Aggregated research counts; no market price records, asset-level forecasts, trained models or trade signals.",warning="Non-commercial research, not trading advice or proof of future profits.")
+          out=Path("public-research")
+          out.mkdir(exist_ok=True)
+          (out/"latest.json").write_text(json.dumps(summary,indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public-research/latest.json
+          git commit -m "Record non-commercial historical research summary [skip ci]"
+          git push origin HEAD:main
+      - name: Remove temporary data
+        if: always()
+        run: rm -rf results/historical.json data reports
+      - name: Require complete universe
+        if: always()
+        env:
+          OUTCOME: ${{ steps.historical.outcome }}
+        run: test "$OUTCOME" = success
