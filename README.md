@@ -18,7 +18,7 @@ Updated: 2027-01-01 19:46:42 UTC · [Full report](public-research/latest.md) · 
 
 ### Synthetic — success
 
-Updated: 2027-01-01 19:44:41 UTC · [Full report](public-research/synthetic.md) · Run [53189830687](https://github.com/Z23599848/fftf/actions/runs/53189830687)
+Updated: 2027-01-02 11:39:50 UTC · [Full report](public-research/synthetic.md) · Run [53292135408](https://github.com/Z23599848/fftf/actions/runs/53292135408)
 
 ![synthetic KPI summary](public-research/charts/synthetic-summary.svg)
 
